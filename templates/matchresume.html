@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume Matcher</title>
+
+  <!-- Bootstrap 5 + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --grad-1: #e0f7fa;
+      --grad-2: #f1f8ff;
+      --card-bg: #ffffff;
+      --primary: #0ea5e9;  
+      --primary-dark: #0284c7;
+      --text-muted: #64748b;
+      --sidebar-width: 260px;
+      --radius: 16px;
+    }
+
+    body, html {
+      height: 100%;
+      background: linear-gradient(135deg, var(--grad-1), var(--grad-2));
+    }
+
+    .app-wrapper{
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      grid-template-rows: 64px 1fr;
+      min-height: 100vh;
+    }
+
+    .topbar{
+      grid-column: 1 / span 2;
+      backdrop-filter: saturate(180%) blur(8px);
+      background: rgba(255,255,255,0.7);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 .75rem 0 1rem;
+    }
+
+    .brand{
+      display: flex; align-items: center; gap:.5rem;
+      font-weight: 700; font-size: 1.1rem;
+    }
+    .brand .logo{
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #22d3ee);
+      display:flex; align-items:center; justify-content:center; color:white;
+      box-shadow: 0 6px 18px rgba(56,189,248,.4);
+    }
+
+    .sidebar{
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid rgba(0,0,0,0.06);
+      padding: 1rem .75rem;
+    }
+    .nav-section .title{
+      color: var(--text-muted);
+      font-size:.8rem; text-transform: uppercase; letter-spacing: .08em;
+      margin: .75rem 0 .25rem .5rem;
+    }
+    .nav-link-custom{
+      display:flex; align-items:center; gap:.65rem;
+      padding:.6rem .8rem; border-radius: 12px; color:#0f172a; text-decoration:none;
+      transition: all .15s ease;
+    }
+    .nav-link-custom:hover{ background:#e0f2fe; }
+    .nav-link-custom.active{
+      background: linear-gradient(135deg, #dbeafe, #e0f2fe);
+      border: 1px solid #c7e1ff;
+    }
+
+    .content{ padding: 1.25rem 1.5rem 2rem 1.5rem; }
+
+    .hero{
+      background: linear-gradient(135deg, #f0fbff, #eef6ff);
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      display:flex; align-items:center; justify-content: space-between; gap:1rem;
+      box-shadow: 0 10px 30px rgba(2,132,199,0.05);
+    }
+    .hero h1{ font-size: 1.25rem; margin:0; }
+    .hero p{ margin: 0; color: var(--text-muted); }
+
+    .card-modern{
+      background: var(--card-bg);
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 30px rgba(2,132,199,0.05);
+    }
+    .card-modern .card-header{
+      background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      border-top-left-radius: var(--radius);
+      border-top-right-radius: var(--radius);
+    }
+
+    /* --- Improved Input Styling --- */
+    .form-control {
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s ease;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 .2rem rgba(14,165,233,.25);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 1.25rem;
+      text-align: center;
+      transition: 0.2s;
+      background: #f8fafc;
+    }
+    .upload-box:hover {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+    .btn-match {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .btn-match:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    /* ------------------------------ */
+
+    .table thead th{ background:#f1f5f9; border-bottom:1px solid #e2e8f0; }
+    .badge-soft{ background:#ecfeff; color:#0369a1; border:1px solid #baebff; padding:.35rem .6rem; border-radius: 999px; }
+
+    .preview-content{
+      max-height: 60vh; overflow:auto; white-space: pre-wrap;
+      border: 1px dashed #e2e8f0; border-radius: 12px; padding: 1rem; background:#fbfdff;
+    }
+    mark{ background: #fef3c7; padding: 0 .15em; border-radius: .25rem; }
+
+    @media (max-width: 992px){
+      .app-wrapper{ grid-template-columns: 1fr; grid-template-rows: 64px auto auto; }
+      .sidebar{ grid-row: 2; }
+      .content{ grid-row: 3; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"><i class="bi bi-magic"></i></div>
+        <span>Resume Matcher</span>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+   <aside class="sidebar">
+  <div class="nav-section">
+   <!--  <div class="title">Resume Matcher</div>-->
+    
+    <!-- Dashboard -->
+    <a class="nav-link-custom {% if request.path == '/' %}active{% endif %}" href="/">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+  
+
+    <!-- About -->
+    <a class="nav-link-custom {% if request.path == '/about' %}active{% endif %}" href="/about">
+      <i class="bi bi-info-circle"></i> About
+    </a>
+  </div>
+</aside>
+
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Hero -->
+      <div class="hero mb-4">
+        <div>
+          <h1 class="mb-1">Job Description & Resume Matching</h1>
+          <p>Upload multiple resumes and get top matches ranked by similarity. Preview, download, and highlight keywords.</p>
+        </div>
+        <span class="badge-soft">TF-IDF • Cosine Similarity</span>
+      </div>
+
+      <!-- Input Card (Improved Only) -->
+      <div class="card-modern mb-4">
+        <div class="card-header py-3 px-4">
+          <h5 class="mb-0"><i class="bi bi-funnel"></i> Input</h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" action="/matcher" enctype="multipart/form-data" class="row g-4">
+            <div class="col-12">
+              <label for="job_description" class="form-label fw-semibold">Job Description</label>
+              <textarea class="form-control shadow-sm" id="job_description" name="job_description" rows="5" required
+                        placeholder="Paste the role requirements, skills, responsibilities, etc."></textarea>
+            </div>
+
+            <div class="col-12">
+              <label for="resumes" class="form-label fw-semibold">Upload Resumes</label>
+              <div class="upload-box">
+                <i class="bi bi-cloud-arrow-up fs-2 text-primary mb-2"></i>
+                <p class="mb-1">Drag & drop files here or click to select</p>
+                <small class="text-muted">Accepted: PDF, DOCX, TXT • Upload 5+ for best results</small>
+                <input type="file" class="form-control mt-3" id="resumes" name="resumes" multiple required
+                       accept=".pdf,.docx,.txt">
+              </div>
+            </div>
+
+            <div class="col-12 text-center">
+              <button type="submit" class="btn btn-match w-50 py-3 mt-2">
+                <i class="bi bi-stars me-2"></i> Match Resumes
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Results -->
+      {% if message %}
+      <div class="card-modern">
+        <div class="card-header py-3 px-4 d-flex align-items-center justify-content-between">
+          <h5 class="mb-0"><i class="bi bi-award"></i> Results</h5>
+          <span class="text-secondary small">{{ message }}</span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th class="text-center">Rank</th>
+                  <th>Resume</th>
+                  <th class="text-center">Match Score</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in results %}
+                <tr>
+                  <td class="text-center"><span class="badge bg-light text-dark">{{ row.rank }}</span></td>
+                  <td>
+                    <div class="fw-semibold">{{ row.display_name }}</div>
+                    <div class="text-muted small">{{ row.saved_name }}</div>
+                  </td>
+                  <td class="text-center"><span class="badge-soft">{{ row.score }}</span></td>
+                  <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary me-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#previewModal"
+                            data-filename="{{ row.saved_name }}"
+                            data-display="{{ row.display_name }}">
+                      <i class="bi bi-eye"></i> Preview
+                    </button>
+                    <a class="btn btn-sm btn-outline-success"
+                       href="/download/{{ row.saved_name }}">
+                      <i class="bi bi-download"></i> Download
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </main>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h6 class="modal-title"><i class="bi bi-eye"></i> Preview: <span id="modal-file"></span></h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Highlight keywords from Job Description</label>
+            <input id="kwInput" type="text" class="form-control"
+                   placeholder="Auto-filled from Job Description… edit to tweak highlights">
+            <small class="text-muted">Keywords are matched case-insensitively and highlighted below.</small>
+          </div>
+          <div id="previewText" class="preview-content"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if preview_map %}
+    <script>window._previewMap = {{ preview_map | tojson }};</script>
+  {% endif %}
+  {% if jd %}
+    <script>window._jobDescription = {{ jd | tojson }};</script>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function extractKeywords(text){
+      if(!text) return [];
+      const words = text.toLowerCase().match(/[a-z0-9\+#\.]+/g) || [];
+      const stop = new Set(["the","and","for","with","a","an","to","of","in","on","at","is","are","as","by","we","you","or","be","our","from","using"]);
+      const kept = words.filter(w => w.length >= 3 && !stop.has(w));
+      return [...new Set(kept)].slice(0, 30);
+    }
+    function buildHighlightedHTML(text, keywords){
+      if(!text) return "";
+      if(!keywords || !keywords.length) return text;
+      const sorted = [...keywords].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const re = new RegExp("(" + sorted.join("|") + ")", "gi");
+      return text.replace(re, "<mark>$1</mark>");
+    }
+    const previewModal = document.getElementById('previewModal');
+    if(previewModal){
+      previewModal.addEventListener('show.bs.modal', (event) => {
+        const btn = event.relatedTarget;
+        const fileKey = btn.getAttribute('data-filename');
+        const displayName = btn.getAttribute('data-display') || fileKey;
+        document.getElementById('modal-file').textContent = displayName;
+        const raw = (window._previewMap && window._previewMap[fileKey]) || "No preview text available.";
+        const kwBox = document.getElementById('kwInput');
+        const defaults = extractKeywords(window._jobDescription || "");
+        kwBox.value = defaults.join(", ");
+        document.getElementById('previewText').innerHTML = buildHighlightedHTML(raw, defaults);
+        kwBox.oninput = () => {
+          const current = kwBox.value.split(",").map(s=>s.trim()).filter(Boolean);
+          document.getElementById('previewText').innerHTML = buildHighlightedHTML(raw, current);
+        };
+      });
+    }
+  </script>
+</body>
+</html>
